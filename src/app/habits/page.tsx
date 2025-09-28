@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
+import HabitRow from "@/components/HabitRow";
 
 function getThisWeek(): Date[] {
     const today = new Date();
@@ -80,32 +81,19 @@ export default function HabitsPage() {
                     </thead>
                     <tbody>
                         {habits.map((h) => (
-                            <tr key={h.id} className="border-t">
-                                <td className="p-2">{h.name}</td>
-                                {days.map((d) => {
-                                    const date = ymd(d);
-                                    const key = `${h.id}:${date}`;
-                                    const on = !!checks[key];
-                                    return (
-                                        <td key={date} className="p-1">
-                                            <button
-                                                onClick={() =>
-                                                    toggle(h.id, date)
-                                                }
-                                                className={`w-8 h-8 rounded border block mx-auto ${
-                                                    on
-                                                        ? "bg-green-500 text-white"
-                                                        : "bg-white"
-                                                }`}
-                                                aria-pressed={on}
-                                                title={`${h.name} / ${date}`}
-                                            >
-                                                {on ? "✓" : ""}
-                                            </button>
-                                        </td>
-                                    );
-                                })}
-                            </tr>
+                            <HabitRow
+                                key={h.id}
+                                habit={h}
+                                days={days}
+                                checks={checks}
+                                onToggle={(hid, date) =>
+                                    setChecks((prev) => ({
+                                        ...prev,
+                                        [`${hid}:${date}`]:
+                                            !prev[`${hid}:${date}`],
+                                    }))
+                                }
+                            />
                         ))}
                     </tbody>
                 </table>
